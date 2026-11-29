@@ -1,0 +1,20 @@
+name = "gutlog-api"
+main = "src/index.ts"
+compatibility_date = "2025-09-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Community board + daily rate-limit counters.
+# Create it with:  npx wrangler kv namespace create BOARD
+# then paste the id it prints below.
+[[kv_namespaces]]
+binding = "BOARD"
+id = "0ec6e6660a1a409daff812ac818a75c4"
+
+[vars]
+# Your GitHub Pages address (no trailing slash). Add more, comma-separated.
+ALLOWED_ORIGINS = "https://yaoyf1207.github.io"
+# Smart requests (photo / voice / menu) each visitor IP may make per day.
+DAILY_AI_LIMIT = "40"
+
+# The Anthropic API key is a secret, never stored in this file:
+#   npx wrangler secret put ANTHROPIC_API_KEY

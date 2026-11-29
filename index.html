@@ -1,0 +1,834 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="GutLog: a gentle IBS food and symptom diary that finds your personal triggers.">
+<meta name="theme-color" content="#FFFAF6">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="GutLog">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>GutLog</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Nunito:wght@400;600;700&family=Caveat:wght@500;700&display=swap">
+<style>
+/* Layout: a Japanese stationery diary. One phone column on pale graph paper, pastel kawaii doodles with brown pen lines, sticker cards, fixed tab bar */
+:root{
+  --paper:#FFFAF6; --sheet:#FFFFFF; --ink:#5A4636; --pencil:#9C8778; --rule:#F1E3D9; --grid:#F6EAE2;
+  --teal:#4C9A88; --teal-wash:#E2F3EE; --marker:#FFE48F; --coral:#E07A70; --coral-wash:#FDE7E3;
+  --lilac:#8E78D0; --lilac-wash:#EFEAFB; --amber:#C99536; --amber-wash:#FFF2D6; --dot:#F3E4DA; --shadow:#F6D3C4;
+  --inkfix:#5A4636; --iconline:#5A4636; --face:#5A4636;
+  --pink:#F9C3CD; --blush:#F7A9B6; --peach:#FFD9C7; --sky:#BFE1F3; --cloud:#EEF5FA; --sun:#FFD873; --leaf:#B5DCA5; --leafd:#79B26A;
+  --bread:#F4D29A; --toast:#E9B46F; --chili:#F28E80; --garlic:#FBF2E6; --wine:#D3B2E3; --coffee:#E6C6A6; --stormc:#D3DCE8; --milk:#FFFFFF;
+  --display:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Arial Rounded MT Bold",system-ui,sans-serif;
+  --hand:"Caveat","Bradley Hand","Segoe Print",cursive;
+  --body:"Nunito",system-ui,-apple-system,sans-serif;
+  --wob:22px 18px 24px 17px / 18px 23px 17px 22px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#211C1B; --sheet:#2B2423; --ink:#F3E7DD; --pencil:#BBA798; --rule:#3E3432; --grid:#2A2322;
+  --teal:#7FCDBB; --teal-wash:#22372F; --marker:#7A6631; --coral:#F29C91; --coral-wash:#402826;
+  --lilac:#B9A6F0; --lilac-wash:#302845; --amber:#E7BA5A; --amber-wash:#3C3120; --dot:#332A28; --shadow:#4A3631;
+  --iconline:#5A4636; --milk:#FFF8F2; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#211C1B; --sheet:#2B2423; --ink:#F3E7DD; --pencil:#BBA798; --rule:#3E3432; --grid:#2A2322;
+  --teal:#7FCDBB; --teal-wash:#22372F; --marker:#7A6631; --coral:#F29C91; --coral-wash:#402826;
+  --lilac:#B9A6F0; --lilac-wash:#302845; --amber:#E7BA5A; --amber-wash:#3C3120; --dot:#332A28; --shadow:#4A3631;
+  --iconline:#5A4636; --milk:#FFF8F2; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:20px 20px;color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.45}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--paper)}
+.app{max-width:480px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 118px}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--paper);display:flex;align-items:center;justify-content:space-between;padding-block:12px 10px;gap:12px}
+.brand{display:flex;align-items:center;gap:8px}
+.brand b{font-family:var(--display);font-weight:800;font-size:22px;letter-spacing:-.02em}
+.hand{font-family:var(--hand);font-size:20px;line-height:1.1;color:var(--pencil)}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
+h1{font-size:26px;letter-spacing:-.02em;line-height:1.1}
+h2{font-size:20px;line-height:1.2}
+.hl{background:linear-gradient(176deg,transparent 52%,var(--marker) 52%,var(--marker) 88%,transparent 88%);padding:0 3px}
+.muted{color:var(--pencil)}
+.small{font-size:13px}
+.label{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--pencil);font-weight:600}
+p{margin:0}
+button,label.btn{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible,textarea:focus-visible,label.btn:focus-within{outline:2px solid var(--teal);outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+.stack{display:flex;flex-direction:column;gap:14px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ic{flex:none;color:var(--iconline);fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.eye{fill:var(--face);stroke:none}
+.chk{fill:var(--blush);stroke:none;opacity:.85}
+.card{background:var(--sheet);border:1.5px solid var(--ink);border-radius:var(--wob);padding:16px;min-width:0}
+.card.sticker{box-shadow:4px 5px 0 var(--shadow)}
+.card.soft{border-color:var(--rule)}
+.banner{border:1.5px dashed var(--pencil);border-radius:12px;padding:8px 12px;font-size:13px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--sheet)}
+.banner button{font-weight:600;color:var(--teal);text-decoration:underline}
+.iconbtn{width:42px;height:42px;border-radius:var(--wob);display:grid;place-items:center;background:var(--sheet);border:1.5px solid var(--ink)}
+/* Weather */
+.weather{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center}
+.weather .note{font-family:var(--hand);font-size:21px;line-height:1.15}
+.phase{display:inline-flex;gap:6px;align-items:center;background:var(--lilac-wash);color:var(--lilac);border-radius:999px;padding:3px 10px 3px 4px;font-size:12.5px;font-weight:600}
+/* Quick log */
+.quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:8px}
+.qbtn{background:var(--sheet);border:1.5px solid var(--ink);border-radius:var(--wob);padding:10px 4px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:600;font-size:13px}
+.qbtn:active{transform:translateY(1px) rotate(-1deg)}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pillbtn{display:flex;align-items:center;gap:8px;justify-content:center;border:1.5px solid var(--ink);border-radius:999px;padding:8px 12px;background:var(--marker);color:var(--inkfix);font-weight:600;font-size:14px}
+.pillbtn.alt{background:var(--sheet);color:var(--ink)}
+.repeat{width:100%;border:1.5px dashed var(--pencil);border-radius:12px;padding:9px 12px;text-align:left;color:var(--pencil);font-size:13px;background:var(--sheet)}
+/* Timeline */
+.tl{display:flex;flex-direction:column}
+.tl-item{display:grid;grid-template-columns:44px 34px 1fr auto;gap:8px;padding:10px 0;border-bottom:1.5px dotted var(--rule);align-items:center}
+.tl-item:last-child{border-bottom:0}
+.tl-time{font-family:var(--hand);font-size:20px;color:var(--pencil);font-variant-numeric:tabular-nums}
+.tl-del{color:var(--pencil);font-size:20px;line-height:1;padding:4px}
+.thumb{width:44px;height:44px;border-radius:10px;object-fit:cover;border:1.5px solid var(--ink)}
+.minis{display:flex;flex-wrap:wrap;gap:2px;margin-top:2px}
+/* Sheet */
+.scrim{position:fixed;inset:0;background:rgba(15,25,30,.45);z-index:20}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;background:var(--paper);border-top:1.5px solid var(--ink);border-radius:22px 22px 0 0;max-height:90vh;overflow:auto;padding:16px max(16px,env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.sheet-inner{max-width:480px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.grab{width:44px;height:5px;border-radius:3px;background:var(--rule);margin:0 auto}
+.field{display:flex;flex-direction:column;gap:6px}
+input[type=text],input[type=datetime-local],input[type=number],textarea{width:100%;padding:11px 12px;border-radius:12px;border:1.5px solid var(--ink);background:var(--sheet);color:var(--ink);font:inherit}
+textarea{resize:vertical;min-height:96px}
+input[type=range]{width:100%;accent-color:var(--coral)}
+.tagrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+.tag{border:1.5px solid var(--rule);border-radius:var(--wob);background:var(--sheet);padding:8px 4px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:500}
+.tag[aria-pressed="true"]{border-color:var(--ink);background:var(--marker);color:var(--inkfix);box-shadow:2px 3px 0 var(--shadow)}
+.tag.flare[aria-pressed="true"]{background:var(--coral-wash);color:var(--ink)}
+.seg{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.seg button{border:1.5px solid var(--rule);border-radius:10px;padding:8px 0;background:var(--sheet);font-family:var(--hand);font-size:24px;font-weight:700}
+.seg button[aria-pressed="true"]{background:var(--marker);border-color:var(--ink);color:var(--inkfix)}
+.primary{background:var(--ink);color:var(--paper);border-radius:14px;padding:13px;font-weight:600;width:100%}
+.ghost{border:1.5px solid var(--ink);border-radius:14px;padding:11px;width:100%;font-weight:500;background:var(--sheet)}
+.danger{color:var(--coral);border-color:var(--coral)}
+.sev-row{display:flex;justify-content:space-between;align-items:baseline}
+.sev-num{font-family:var(--hand);font-size:38px;font-weight:700;line-height:1;color:var(--coral)}
+.photo-drop{display:flex;gap:12px;align-items:center;border:1.5px dashed var(--ink);border-radius:var(--wob);padding:12px;background:var(--sheet);cursor:pointer}
+.photo-drop img{width:64px;height:64px;object-fit:cover;border-radius:10px;border:1.5px solid var(--ink)}
+.status{font-family:var(--hand);font-size:20px;color:var(--teal);min-height:1.2em}
+.ai{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:600;color:var(--lilac);background:var(--lilac-wash);border-radius:999px;padding:2px 8px}
+/* Mic */
+.mic{width:96px;height:96px;border-radius:50%;border:2px solid var(--ink);background:var(--marker);display:grid;place-items:center;margin:4px auto;box-shadow:4px 5px 0 var(--shadow)}
+.mic.on{background:var(--coral);animation:pulse 1.4s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 10px color-mix(in srgb,var(--coral) 25%,transparent),3px 4px 0 var(--ink)}}
+.partial{color:var(--pencil);font-style:italic}
+.preview{display:flex;flex-direction:column;gap:6px}
+.preview div{display:flex;gap:8px;align-items:center;border:1.5px solid var(--rule);border-radius:12px;padding:6px 10px;background:var(--sheet);font-size:14px}
+/* Insights */
+.bar-row{display:grid;grid-template-columns:30px 92px 1fr 46px;gap:8px;align-items:center;padding:4px 0}
+.bar-track{height:14px;border-radius:7px 5px 8px 6px;border:1.5px solid var(--ink);overflow:hidden;background:var(--sheet)}
+.bar-fill{height:100%;background-image:repeating-linear-gradient(-45deg,currentColor 0 3px,transparent 3px 7px)}
+.bar-val{text-align:right;font-family:var(--hand);font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;font-size:11px;font-weight:600;padding:1px 8px;border-radius:999px}
+.pill-hi{background:var(--coral-wash);color:var(--coral)}
+.pill-lo{color:var(--pencil);border:1px dashed var(--pencil)}
+.heat{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.heat div{aspect-ratio:1;max-width:100%;border-radius:7px 5px 8px 6px;display:grid;place-items:center;font-family:var(--hand);font-size:17px;font-weight:700;border:1.5px solid var(--rule)}
+.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat b{display:block;font-family:var(--hand);font-size:34px;line-height:1;font-variant-numeric:tabular-nums}
+.linkcard{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;text-align:left;width:100%}
+.phasebars{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;align-items:end;height:140px;padding-top:10px}
+.phasebars .col{display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
+.phasebars .bar{width:70%;border:1.5px solid var(--ink);border-radius:8px 6px 3px 3px;color:var(--lilac);background-image:repeating-linear-gradient(-45deg,currentColor 0 3px,transparent 3px 7px)}
+.phasebars .v{font-family:var(--hand);font-size:20px;font-weight:700}
+/* Eat out */
+.dish{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:start;padding:12px 0;border-bottom:1.5px dotted var(--rule)}
+.dish:last-child{border-bottom:0}
+.stamp{font-family:var(--hand);font-weight:700;font-size:22px;letter-spacing:.04em;padding:0 10px;border:2px solid currentColor;border-radius:8px 6px 9px 5px;transform:rotate(-6deg);white-space:nowrap}
+.s-safe{color:var(--teal)} .s-care{color:var(--amber)} .s-risk{color:var(--coral)}
+.tip{font-family:var(--hand);font-size:19px;line-height:1.15;color:var(--teal)}
+/* Together */
+.board-row{display:grid;grid-template-columns:30px 1fr 52px;gap:8px;align-items:center;padding:3px 0}
+.board-row .name{font-size:13px;font-weight:500}
+.tipcard{border:1.5px solid var(--rule);border-radius:var(--wob);padding:10px 12px;background:var(--sheet);transform:rotate(-.6deg)}
+.tipcard:nth-child(even){transform:rotate(.7deg);background:var(--amber-wash)}
+.tipcard q{font-family:var(--hand);font-size:21px;line-height:1.15;quotes:"\201C" "\201D"}
+pre.report{white-space:pre-wrap;font-family:ui-monospace,Menlo,monospace;font-size:12.5px;background:var(--sheet);border:1.5px solid var(--rule);border-radius:12px;padding:12px;margin:0;overflow-x:auto}
+.toggle-row{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.switch{width:50px;height:30px;border-radius:999px;border:1.5px solid var(--ink);background:var(--sheet);position:relative;flex:none}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:var(--pencil);transition:left .15s}
+.switch[aria-pressed="true"]{background:var(--lilac-wash)}
+.switch[aria-pressed="true"]::after{left:22px;background:var(--lilac)}
+/* Tab bar */
+nav{position:fixed;left:0;right:0;bottom:0;z-index:8;background:var(--sheet);border-top:1.5px solid var(--ink);padding:6px max(10px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px))}
+nav .tabs{max-width:480px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);align-items:center}
+nav button{display:flex;flex-direction:column;align-items:center;gap:0;font-size:11px;color:var(--pencil);padding:2px 0}
+nav button .ic{opacity:.55;filter:saturate(.5)}
+nav button[aria-current="page"]{color:var(--ink);font-weight:600}
+nav button[aria-current="page"] .ic{opacity:1;filter:none}
+nav button[aria-current="page"] span{background:linear-gradient(transparent 55%,var(--marker) 55%)}
+.fab{width:58px;height:58px;border-radius:50%;background:var(--marker)!important;border:2px solid var(--ink)!important;display:grid!important;place-items:center;margin:-26px auto 0;box-shadow:2px 3px 0 var(--shadow)}
+.fab .ic{opacity:1!important;filter:none!important}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) rotate(-1deg);background:var(--ink);color:var(--paper);padding:8px 14px;border-radius:10px;font-family:var(--hand);font-size:20px;z-index:30;white-space:nowrap}
+@media (prefers-reduced-motion:no-preference){.sheet{animation:up .22s ease-out}@keyframes up{from{transform:translateY(30px);opacity:.6}}.view-in{animation:fade .25s ease-out}@keyframes fade{from{opacity:.4;transform:translateY(4px)}}}
+@media (prefers-reduced-motion:reduce){.mic.on{animation:none}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="rough" x="-15%" y="-15%" width="130%" height="130%"><feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="1.3"/></filter>
+  </defs>
+  <g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <symbol id="i-logo" viewBox="0 0 48 48"><path d="M24 9c-1-3 1-5 4-6" style="stroke:var(--leafd)"/><path d="M28 3c3-1 6 0 7 3-3 1-6 0-7-3z" style="fill:var(--leaf);stroke:var(--leafd)" stroke-width="1.8"/><path d="M24 9c9 0 16 7 16 16s-7 16-16 16S8 34 8 25 15 9 24 9z" style="fill:var(--milk)"/><circle class="eye" cx="19" cy="24" r="1.8"/><circle class="eye" cx="29" cy="24" r="1.8"/><ellipse class="chk" cx="15" cy="28.5" rx="2.8" ry="1.7"/><ellipse class="chk" cx="33" cy="28.5" rx="2.8" ry="1.7"/><path d="M21.5 29c1.5 1.6 3.5 1.6 5 0" stroke-width="2"/></symbol>
+    <symbol id="i-meal" viewBox="0 0 48 48"><path d="M30 3l-6 15M36 5l-9 13" style="stroke:var(--toast)"/><path d="M9 24c1-7 7-10 15-10s14 3 15 10" style="fill:var(--milk)"/><path d="M7 24h34c0 9-7 16-17 16S7 33 7 24z" style="fill:var(--sky)"/><circle class="eye" cx="19" cy="30" r="1.7"/><circle class="eye" cx="29" cy="30" r="1.7"/><ellipse class="chk" cx="15.5" cy="33.5" rx="2.6" ry="1.6"/><ellipse class="chk" cx="32.5" cy="33.5" rx="2.6" ry="1.6"/><path d="M22.2 32.8c1.2 1.3 2.4 1.3 3.6 0" stroke-width="1.8"/></symbol>
+    <symbol id="i-symptom" viewBox="0 0 48 48"><path d="M24 7c10 0 17 7 17 17s-7 17-17 17S7 34 7 24 14 7 24 7z" style="fill:var(--peach)"/><circle class="eye" cx="18" cy="22" r="1.7"/><circle class="eye" cx="30" cy="22" r="1.7"/><ellipse class="chk" cx="14.5" cy="25.5" rx="2.6" ry="1.6"/><ellipse class="chk" cx="33.5" cy="25.5" rx="2.6" ry="1.6"/><path d="M20 31c2-2 6-2 8 0" stroke-width="2"/><path d="M37 8l-4 6h4l-3 5" style="fill:var(--sun)" stroke-width="2"/></symbol>
+    <symbol id="i-bowel" viewBox="0 0 48 48"><path d="M29 22h8c1 0 2 1 2 2v15l-3-2-3 2-4-2" style="fill:var(--milk)"/><path d="M11 13c0-3 4-5 9-5s9 2 9 5v23c0 3-4 5-9 5s-9-2-9-5z" style="fill:var(--garlic)"/><path d="M11 13c0 3 4 5 9 5s9-2 9-5" style="fill:var(--pink)"/><circle class="eye" cx="16.5" cy="27" r="1.7"/><circle class="eye" cx="23.5" cy="27" r="1.7"/><ellipse class="chk" cx="13.0" cy="30.5" rx="2.6" ry="1.6"/><ellipse class="chk" cx="27.0" cy="30.5" rx="2.6" ry="1.6"/><path d="M18.2 29.8c1.2 1.3 2.4 1.3 3.6 0" stroke-width="1.8"/></symbol>
+    <symbol id="i-checkin" viewBox="0 0 48 48"><path d="M31 6a15 15 0 1 0 11 23A12 12 0 0 1 31 6z" style="fill:var(--sun)"/><path d="M14 22c-2-3-7-1-4 3l4 4 4-4c3-4-2-6-4-3z" style="fill:var(--blush)"/><circle class="eye" cx="30" cy="22" r="1.6"/><path d="M28 27c1 1 3 1 4 0" stroke-width="1.8"/></symbol>
+    <symbol id="i-period" viewBox="0 0 48 48"><path d="M24 5c5 8 13 14 13 23a13 13 0 0 1-26 0c0-9 8-15 13-23z" style="fill:var(--blush)"/><circle class="eye" cx="19.5" cy="29" r="1.7"/><circle class="eye" cx="28.5" cy="29" r="1.7"/><ellipse class="chk" cx="16.0" cy="32.5" rx="2.6" ry="1.6"/><ellipse class="chk" cx="32.0" cy="32.5" rx="2.6" ry="1.6"/><path d="M22.2 31.8c1.2 1.3 2.4 1.3 3.6 0" stroke-width="1.8"/></symbol>
+    <symbol id="i-dairy" viewBox="0 0 48 48"><path d="M15 18l4-8h10l4 8v24H15z" style="fill:var(--milk)"/><path d="M15 18l4-8h10l4 8z" style="fill:var(--sky)"/><path d="M19 10V6h10v4" style="fill:var(--sky)"/><circle class="eye" cx="20" cy="28" r="1.7"/><circle class="eye" cx="28" cy="28" r="1.7"/><ellipse class="chk" cx="16.5" cy="31.5" rx="2.6" ry="1.6"/><ellipse class="chk" cx="31.5" cy="31.5" rx="2.6" ry="1.6"/><path d="M22.2 30.8c1.2 1.3 2.4 1.3 3.6 0" stroke-width="1.8"/></symbol>
+    <symbol id="i-gluten" viewBox="0 0 48 48"><path d="M24 44V12" style="stroke:var(--toast)"/><path d="M24 14c-5-1-6-5-6-9 4 1 6 4 6 9zM24 14c5-1 6-5 6-9-4 1-6 4-6 9zM24 23c-5-1-7-4-7-8 4 1 7 4 7 8zM24 23c5-1 7-4 7-8-4 1-7 4-7 8zM24 32c-5-1-7-4-7-8 4 1 7 4 7 8zM24 32c5-1 7-4 7-8-4 1-7 4-7 8z" style="fill:var(--bread)"/></symbol>
+    <symbol id="i-fodmap" viewBox="0 0 48 48"><path d="M24 17c-9 2-14 9-12 15 2 6 9 9 12 9s10-3 12-9c2-6-3-13-12-15z" style="fill:var(--garlic)"/><path d="M24 8c-1 3-2 6-1 9" style="stroke:var(--leafd)"/><path d="M24 17c-3 4-4 8-4 11M24 17c3 4 4 8 4 11" stroke-width="1.8"/><circle class="eye" cx="19" cy="32" r="1.7"/><circle class="eye" cx="29" cy="32" r="1.7"/><ellipse class="chk" cx="15.5" cy="35.5" rx="2.6" ry="1.6"/><ellipse class="chk" cx="32.5" cy="35.5" rx="2.6" ry="1.6"/><path d="M22.2 34.8c1.2 1.3 2.4 1.3 3.6 0" stroke-width="1.8"/></symbol>
+    <symbol id="i-spicy" viewBox="0 0 48 48"><path d="M12 35c8 5 22-1 26-14 1-3-1-6-4-5-4 9-12 14-21 14-3 1-4 4-1 5z" style="fill:var(--chili)"/><path d="M34 16c0-3 2-6 6-7" style="stroke:var(--leafd)"/><path d="M33 13c2-1 4-1 5 1" style="stroke:var(--leafd)"/><circle class="eye" cx="27" cy="27" r="1.5"/><circle class="eye" cx="32" cy="23.5" r="1.5"/></symbol>
+    <symbol id="i-caffeine" viewBox="0 0 48 48"><path d="M34 23h3a4 4 0 0 1 0 8h-3" /><path d="M11 20h23v10a9 9 0 0 1-9 9h-5a9 9 0 0 1-9-9z" style="fill:var(--coffee)"/><path d="M18 15c-2-3 2-4 0-8M25 15c-2-3 2-4 0-8"/><circle class="eye" cx="18.5" cy="28" r="1.7"/><circle class="eye" cx="26.5" cy="28" r="1.7"/><ellipse class="chk" cx="15.0" cy="31.5" rx="2.6" ry="1.6"/><ellipse class="chk" cx="30.0" cy="31.5" rx="2.6" ry="1.6"/><path d="M20.7 30.8c1.2 1.3 2.4 1.3 3.6 0" stroke-width="1.8"/></symbol>
+    <symbol id="i-fried" viewBox="0 0 48 48"><path d="M30 7c6 0 11 5 10 11-1 8-9 11-15 9l-7 7a3 3 0 1 1-4 2 3 3 0 1 1 2-4l7-7c-3-7 1-18 7-18z" style="fill:var(--toast)"/><path d="M27 14c2-2 5-2 7 0" stroke-width="1.8"/></symbol>
+    <symbol id="i-alcohol" viewBox="0 0 48 48"><path d="M15 7h18c0 10-3 16-9 16s-9-6-9-16z" style="fill:var(--milk)"/><path d="M15.6 13h16.8c-1 6-4 10-8.4 10s-7.4-4-8.4-10z" style="fill:var(--wine)"/><path d="M24 23v15M17 41h14"/></symbol>
+    <symbol id="i-rawveg" viewBox="0 0 48 48"><path d="M9 39C9 20 21 9 39 9c0 17-11 30-30 30z" style="fill:var(--leaf)"/><path d="M9 39l19-19M18 30v-7M24 24h7" style="stroke:var(--leafd)"/></symbol>
+    <symbol id="i-sugar" viewBox="0 0 48 48"><path d="M16 24l-8-6v12zM32 24l8-6v12z" style="fill:var(--sky)"/><path d="M16 24a8 8 0 1 0 16 0a8 8 0 1 0-16 0" style="fill:var(--pink)"/><path d="M20 19l8 10" style="stroke:var(--milk)" stroke-width="2.4"/></symbol>
+    <symbol id="i-large" viewBox="0 0 48 48"><path d="M5 30a19 9 0 1 0 38 0a19 9 0 1 0-38 0" style="fill:var(--cloud)"/><path d="M11 30c1-10 7-15 13-15s12 5 13 15z" style="fill:var(--bread)"/><circle class="eye" cx="20" cy="25" r="1.7"/><circle class="eye" cx="28" cy="25" r="1.7"/><ellipse class="chk" cx="16.5" cy="28.5" rx="2.6" ry="1.6"/><ellipse class="chk" cx="31.5" cy="28.5" rx="2.6" ry="1.6"/></symbol>
+    <symbol id="i-bloating" viewBox="0 0 48 48"><path d="M24 33c-3 4 3 6 0 10"/><path d="M24 4c8 0 14 6 14 15s-6 14-14 14-14-6-14-14S16 4 24 4z" style="fill:var(--pink)"/><path d="M22 33l2 3 2-3" style="fill:var(--pink)"/><circle class="eye" cx="19.5" cy="18" r="1.7"/><circle class="eye" cx="28.5" cy="18" r="1.7"/><ellipse class="chk" cx="16.0" cy="21.5" rx="2.6" ry="1.6"/><ellipse class="chk" cx="32.0" cy="21.5" rx="2.6" ry="1.6"/><path d="M22.2 20.8c1.2 1.3 2.4 1.3 3.6 0" stroke-width="1.8"/><path d="M15 12c1-2 3-3 5-3" style="stroke:var(--milk)"/></symbol>
+    <symbol id="i-pain" viewBox="0 0 48 48"><path d="M28 4L13 26h10l-5 18 17-24h-10z" style="fill:var(--sun)"/></symbol>
+    <symbol id="i-gas" viewBox="0 0 48 48"><path d="M13 31a6 6 0 0 1 2-12 9 9 0 0 1 17-2 7 7 0 0 1 3 14z" style="fill:var(--cloud)"/><circle class="eye" cx="20" cy="23" r="1.7"/><circle class="eye" cx="28" cy="23" r="1.7"/><ellipse class="chk" cx="16.5" cy="26.5" rx="2.6" ry="1.6"/><ellipse class="chk" cx="31.5" cy="26.5" rx="2.6" ry="1.6"/><path d="M22.2 25.8c1.2 1.3 2.4 1.3 3.6 0" stroke-width="1.8"/><path d="M9 38h7M20 40h10M34 37h5" style="stroke:var(--sky)"/></symbol>
+    <symbol id="i-nausea" viewBox="0 0 48 48"><path d="M24 24c0-2 3-2 3 0 0 4-6 4-6 0 0-6 9-6 9 0 0 8-12 8-12 0 0-10 15-10 15 0 0 11-18 11-18 0" style="stroke:var(--leafd)"/></symbol>
+    <symbol id="i-urgency" viewBox="0 0 48 48"><path d="M24 7a17 17 0 1 0 0 34 17 17 0 1 0 0-34z" style="fill:var(--sky)"/><path d="M24 14v13" stroke-width="3"/><circle class="eye" cx="24" cy="33" r="2"/></symbol>
+    <symbol id="i-cramping" viewBox="0 0 48 48"><path d="M7 18c6-6 11 6 17 0s11 6 17 0M7 30c6-6 11 6 17 0s11 6 17 0" style="stroke:var(--coral)"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 48 48"><path d="M24 3v5M24 40v5M3 24h5M40 24h5M9 9l4 4M35 35l4 4M9 39l4-4M35 13l4-4" style="stroke:var(--toast)"/><path d="M24 13a11 11 0 1 0 0 22 11 11 0 1 0 0-22z" style="fill:var(--sun)"/><circle class="eye" cx="20" cy="23" r="1.7"/><circle class="eye" cx="28" cy="23" r="1.7"/><ellipse class="chk" cx="16.5" cy="26.5" rx="2.6" ry="1.6"/><ellipse class="chk" cx="31.5" cy="26.5" rx="2.6" ry="1.6"/><path d="M22.2 25.8c1.2 1.3 2.4 1.3 3.6 0" stroke-width="1.8"/></symbol>
+    <symbol id="i-cloudsun" viewBox="0 0 48 48"><path d="M20 3v3M9 7l2 2M5 17h3" style="stroke:var(--toast)"/><path d="M20 9a8 8 0 1 0 0 16 8 8 0 1 0 0-16z" style="fill:var(--sun)"/><path d="M13 40a7 7 0 0 1 1-14 10 10 0 0 1 19-1 7 7 0 0 1 1 15z" style="fill:var(--cloud)"/><circle class="eye" cx="20" cy="33" r="1.7"/><circle class="eye" cx="28" cy="33" r="1.7"/><ellipse class="chk" cx="16.5" cy="36.5" rx="2.6" ry="1.6"/><ellipse class="chk" cx="31.5" cy="36.5" rx="2.6" ry="1.6"/><path d="M22.2 35.8c1.2 1.3 2.4 1.3 3.6 0" stroke-width="1.8"/></symbol>
+    <symbol id="i-storm" viewBox="0 0 48 48"><path d="M15 34l-2 4M35 34l-2 4" style="stroke:var(--sky)"/><path d="M25 30l-5 7h6l-4 8 9-11h-6l3-4z" style="fill:var(--sun)" stroke-width="2"/><path d="M12 29a7 7 0 0 1 1-14 10 10 0 0 1 19-1 7 7 0 0 1 1 15z" style="fill:var(--stormc)"/><circle class="eye" cx="19" cy="21" r="1.7"/><circle class="eye" cx="27" cy="21" r="1.7"/><path d="M21 26c1.5-1.4 3.5-1.4 5 0" stroke-width="1.8"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 48 48"><path d="M7 16h8l3-5h12l3 5h8v23H7z" style="fill:var(--pink)"/><path d="M24 19a8 8 0 1 0 0 16 8 8 0 1 0 0-16z" style="fill:var(--sky)"/><circle cx="36" cy="21" r="1.6" style="fill:var(--milk);stroke:none"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 48 48"><path d="M12 22a12 12 0 0 0 24 0M24 34v7M18 41h12"/><path d="M18 10a6 6 0 0 1 12 0v12a6 6 0 0 1-12 0z" style="fill:var(--sky)"/><path d="M18 16h4M18 21h4" stroke-width="1.8"/></symbol>
+    <symbol id="i-eatout" viewBox="0 0 48 48"><circle cx="24" cy="25" r="17" style="fill:var(--peach);stroke:none"/><path d="M14 7v10a4 4 0 0 0 8 0V7M18 7v34"/><path d="M33 41V7c5 3 7 9 7 17h-7" style="fill:var(--milk)"/></symbol>
+    <symbol id="i-together" viewBox="0 0 48 48"><path d="M5 39c0-7 5-12 11-12s11 5 11 12z" style="fill:var(--pink)"/><path d="M21 39c0-7 5-12 11-12s11 5 11 12z" style="fill:var(--leaf)"/><path d="M16 11a6 6 0 1 0 0 12 6 6 0 1 0 0-12z" style="fill:var(--peach)"/><path d="M32 11a6 6 0 1 0 0 12 6 6 0 1 0 0-12z" style="fill:var(--peach)"/><circle class="eye" cx="14" cy="17" r="1.3"/><circle class="eye" cx="18" cy="17" r="1.3"/><circle class="eye" cx="30" cy="17" r="1.3"/><circle class="eye" cx="34" cy="17" r="1.3"/></symbol>
+    <symbol id="i-trial" viewBox="0 0 48 48"><path d="M20 6v12L10 38a3 3 0 0 0 3 4h22a3 3 0 0 0 3-4L28 18V6" style="fill:var(--milk)"/><path d="M14.5 29h19L38 38a3 3 0 0 1-3 4H13a3 3 0 0 1-3-4z" style="fill:var(--leaf)"/><path d="M18 6h12"/><circle cx="21" cy="35" r="1.6" style="fill:var(--milk);stroke:none"/><circle cx="27" cy="32" r="1.2" style="fill:var(--milk);stroke:none"/></symbol>
+    <symbol id="i-report" viewBox="0 0 48 48"><path d="M13 10h22v32H13z" style="fill:var(--milk)"/><path d="M19 6h10v7H19z" style="fill:var(--pink)"/><path d="M18 23h12M18 29h12M18 35h7" style="stroke:var(--sky)"/></symbol>
+    <symbol id="i-home" viewBox="0 0 48 48"><path d="M12 19v21h24V19L24 9z" style="fill:var(--peach)"/><path d="M7 22L24 8l17 14" style="stroke:var(--chili)"/><path d="M20 40V29h8v11" style="fill:var(--sun)"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 48 48"><path d="M7 41h34"/><path d="M13 40V27" style="stroke:var(--chili)" stroke-width="4"/><path d="M21 40V14" style="stroke:var(--sun)" stroke-width="4"/><path d="M29 40V31" style="stroke:var(--leafd)" stroke-width="4"/><path d="M37 40V21" style="stroke:var(--sky)" stroke-width="4"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 48 48"><path d="M24 5v7M24 36v7M5 24h7M36 24h7M11 11l5 5M32 32l5 5M11 37l5-5M32 16l5-5"/><path d="M24 15a9 9 0 1 0 0 18 9 9 0 1 0 0-18z" style="fill:var(--cloud)"/><circle cx="24" cy="24" r="3" style="fill:var(--sky)"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 48 48"><path d="M24 9v30M9 24h30" stroke-width="3.4"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 48 48"><path d="M24 6c1 9 5 13 14 14-9 1-13 5-14 14-1-9-5-13-14-14 9-1 13-5 14-14z" style="fill:var(--sun)"/><path d="M38 34c0 3 2 5 5 5-3 0-5 2-5 5 0-3-2-5-5-5 3 0 5-2 5-5z" style="fill:var(--pink)"/></symbol>
+  </g>
+</svg>
+
+<div class="app">
+  <header>
+    <div class="brand">
+      <svg class="ic" width="38" height="38" viewBox="0 0 48 48" aria-hidden="true"><use href="#i-logo" filter="url(#rough)"/></svg>
+      <div><b>GutLog</b><div class="hand" id="dateLabel" style="font-size:17px"></div></div>
+    </div>
+    <button class="iconbtn" data-tab="settings" aria-label="Settings"><svg class="ic" width="24" height="24" viewBox="0 0 48 48"><use href="#i-gear" filter="url(#rough)"/></svg></button>
+  </header>
+  <main id="view" class="stack"></main>
+</div>
+
+<nav aria-label="Main">
+  <div class="tabs">
+    <button data-tab="today"><svg class="ic" width="26" height="26" viewBox="0 0 48 48"><use href="#i-home" filter="url(#rough)"/></svg><span>Today</span></button>
+    <button data-tab="insights"><svg class="ic" width="26" height="26" viewBox="0 0 48 48"><use href="#i-chart" filter="url(#rough)"/></svg><span>Insights</span></button>
+    <button class="fab" data-act="chooser" aria-label="Log something"><svg class="ic" width="30" height="30" viewBox="0 0 48 48"><use href="#i-plus" filter="url(#rough)"/></svg></button>
+    <button data-tab="eatout"><svg class="ic" width="26" height="26" viewBox="0 0 48 48"><use href="#i-eatout" filter="url(#rough)"/></svg><span>Eat out</span></button>
+    <button data-tab="together"><svg class="ic" width="26" height="26" viewBox="0 0 48 48"><use href="#i-together" filter="url(#rough)"/></svg><span>Together</span></button>
+  </div>
+</nav>
+<div id="sheetHost"></div>
+
+<script>
+(function(){
+/* ===== CONFIG =====
+   Paste your GutLog server address (your Cloudflare Worker URL) between the quotes, for example
+   "https://gutlog-api.yourname.workers.dev". Leave it empty and GutLog still works:
+   photo/menu reading falls back to keyword matching and the community board stays offline. */
+const API_BASE="https://gutlog-api.gutlog-api.workers.dev";
+/* Set to true once the server has its ANTHROPIC_API_KEY secret. While false, the community board
+   still uses the server, and photo/voice/menu use the built-in fallbacks. */
+const SERVER_AI=false;
+const TAGS=["Dairy","Gluten","High-FODMAP","Spicy","Caffeine","Fried / fatty","Alcohol","Raw veg","Sugar alcohols","Large portion"];
+const TAG_IC={"Dairy":"dairy","Gluten":"gluten","High-FODMAP":"fodmap","Spicy":"spicy","Caffeine":"caffeine","Fried / fatty":"fried","Alcohol":"alcohol","Raw veg":"rawveg","Sugar alcohols":"sugar","Large portion":"large"};
+const SYMPTOMS=["Bloating","Pain","Gas","Nausea","Urgency","Cramping"];
+const SYM_IC={"Bloating":"bloating","Pain":"pain","Gas":"gas","Nausea":"nausea","Urgency":"urgency","Cramping":"cramping"};
+const BRISTOL=[["Hard lumps","constipation"],["Lumpy sausage","constipation"],["Cracked sausage","normal"],["Smooth & soft","normal"],["Soft blobs","loose"],["Mushy","diarrhea"],["Watery","diarrhea"]];
+const PHASES=["Menstrual","Follicular","Ovulation","Luteal"];
+const SWAPS={"Dairy":"Ask for no cheese or cream sauce","Gluten":"Ask for rice instead of noodles or bread","High-FODMAP":"Ask for no garlic or onion","Spicy":"Ask for it mild","Caffeine":"Go decaf or have it after food","Fried / fatty":"Ask for grilled or steamed","Alcohol":"Try a sparkling water with lime","Raw veg":"Ask for cooked vegetables","Sugar alcohols":"Skip sugar-free desserts","Large portion":"Box half before you start"};
+const DICT={"Dairy":["milk","cheese","latte","yogurt","yoghurt","cream","butter","pizza","ice cream","milk tea","bubble tea","paneer","alfredo","queso","奶","芝士"],"Gluten":["bread","noodle","pasta","wheat","pizza","toast","dumpling","bun","ramen","udon","cake","naan","sandwich","burger","croissant","面","包","饺"],"High-FODMAP":["garlic","onion","apple","pear","bean","honey","mushroom","cauliflower","chickpea","hummus","lentil","mango","watermelon","蒜","洋葱","豆"],"Spicy":["spicy","chili","chilli","hot pot","hotpot","mala","curry","sichuan","mapo","jalapeño","buffalo","kimchi","辣"],"Caffeine":["coffee","latte","espresso","cola","matcha","black tea","green tea","energy drink","咖啡"],"Fried / fatty":["fried","fries","tempura","crispy","burger","bacon","katsu","pork belly","炸"],"Alcohol":["beer","wine","cocktail","soju","sake","whisky","vodka","酒"],"Raw veg":["salad","raw","slaw","crudité","沙拉"],"Sugar alcohols":["sugar-free","sugar free","gum","diet","keto"],"Large portion":["buffet","large","all-you-can-eat","feast","platter"]};
+const H=3600e3,D=24*H,KEY="gutlog.v2";
+
+let state=load()||sample();
+let tab="today", menuResults=null, menuAI=false, voiceItems=null, draftPhoto=null;
+const caps={sample:null,imgs:false,dict:null,db:null,uid:null,dbTried:false};
+let board=[], boardState="loading", boardApi=null;
+
+/* ---------- smart features: Claude runtime first, then your own server, then nothing ---------- */
+const apiUrl=p=>API_BASE.replace(/\/+$/,"")+p;
+const serverAI=()=>!!API_BASE&&SERVER_AI;
+function aiOn(){return !!caps.sample||serverAI()}
+function aiImgs(){return caps.imgs||serverAI()}
+async function toJpegB64(file,max=1280){
+  const url=URL.createObjectURL(file);
+  try{const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
+    const k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+    c.getContext("2d").drawImage(img,0,0,c.width,c.height);return c.toDataURL("image/jpeg",.82).split(",")[1]}catch(e){return null}finally{URL.revokeObjectURL(url)}
+}
+async function askAI(task,file,prompt,extra={}){
+  if(caps.sample&&(!file||caps.imgs))return caps.sample.json(prompt,file?{images:[file],modelTier:"quick"}:{modelTier:"quick"});
+  if(!serverAI())throw{code:"unavailable"};
+  const body={task,now:new Date().toString(),...extra};
+  if(file){const d=await toJpegB64(file);if(!d)throw{code:"image_rejected"};body.image=d}
+  const r=await fetch(apiUrl("/ai"),{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)});
+  if(!r.ok)throw{code:r.status===429?"rate_limited":"upstream_error"};
+  return (await r.json()).result;
+}
+async function sha(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("").slice(0,24)}
+function deviceToken(){try{let t=localStorage.getItem("gutlog.device");if(!t){t=crypto.randomUUID();localStorage.setItem("gutlog.device",t)}return t}catch(e){return null}}
+async function workerBoard(){
+  const tok=deviceToken();if(!tok||!crypto.subtle)return null;caps.uid=await sha(tok);
+  const send=async(method,data)=>{const r=await fetch(apiUrl("/board"),{method,headers:{"content-type":"application/json"},body:JSON.stringify({token:tok,...data})});if(!r.ok)throw 0;await api.refresh()};
+  const api={
+    async refresh(){try{const r=await fetch(apiUrl("/board"));if(!r.ok)throw 0;board=(await r.json()).entries||[];boardState="ready"}catch(e){boardState="error"}
+      if(tab==="together"&&document.activeElement?.id!=="f-tip")render()},
+    save:(top,tip)=>send("POST",{top,tip}),
+    remove:()=>send("DELETE",{})
+  };
+  return api;
+}
+/* Browser speech recognition, shaped like the Claude dictation API */
+function webSpeech(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return null;
+  let rec=null,on=false,err=null;const fin=[],par=[],st=[],emit=(a,x)=>a.forEach(f=>f(x));
+  return{
+    active:()=>on,
+    start(){if(on)return Promise.resolve();err=null;rec=new SR();rec.lang="en-US";rec.continuous=true;rec.interimResults=true;
+      rec.onresult=e=>{let interim="";for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)emit(fin,{text:" "+r[0].transcript.trim()});else interim+=r[0].transcript}emit(par,{text:interim})};
+      rec.onerror=e=>{err=e.error==="not-allowed"||e.error==="service-not-allowed"?"not_granted":"upstream_error"};
+      rec.onend=()=>{on=false;emit(par,{text:""});emit(st,{state:"idle",reason:err||"stopped"})};
+      try{rec.start()}catch(e){return Promise.reject({code:"upstream_error"})}
+      on=true;emit(st,{state:"listening"});return Promise.resolve()},
+    stop(){if(rec&&on)rec.stop();return Promise.resolve()},
+    onFinal:f=>{fin.push(f)},onPartial:f=>{par.push(f)},onState:f=>{st.push(f)}
+  };
+}
+
+function load(){try{const s=localStorage.getItem(KEY);return s?JSON.parse(s):null}catch(e){return null}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){try{state.entries.forEach(e=>delete e.photo);localStorage.setItem(KEY,JSON.stringify(state))}catch(_){}}}
+function uid(){return Math.random().toString(36).slice(2,9)}
+
+function sample(){
+  const now=Date.now(),entries=[];let seed=11;
+  const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+  const meals=[["Oat-milk latte","Caffeine"],["Milk tea","Dairy","Caffeine"],["Beef noodle soup","Gluten","High-FODMAP"],["Rice + salmon"],["Garlic stir-fry","High-FODMAP","Spicy"],["Greek yogurt","Dairy"],["Apple + pear","High-FODMAP"],["Hot pot","Spicy","Fried / fatty","Large portion"],["Congee + egg"],["Pizza","Dairy","Gluten","Fried / fatty"],["Salad bowl","Raw veg"],["Sourdough toast","Gluten"],["Cheese omelette","Dairy"]];
+  const pStart=startOfDay(now-25*D)+8*H;
+  entries.push({id:uid(),t:pStart,kind:"period"});
+  for(let d=20;d>=0;d--){
+    const b=startOfDay(now-d*D),cd=Math.floor((b-startOfDay(pStart))/D)+1;
+    [8.5,12.5,19].forEach(h=>{
+      const t=b+h*H+rnd()*H;if(t>now)return;
+      const m=meals[Math.floor(rnd()*meals.length)];
+      entries.push({id:uid(),t,kind:"meal",name:m[0],tags:m.slice(1)});
+      let p=.1;if(m.includes("Dairy"))p+=.5;if(m.includes("High-FODMAP"))p+=.33;if(m.includes("Spicy"))p+=.08;if(cd>=17)p+=.15;
+      if(rnd()<p){const st=t+(1.5+rnd()*4)*H;if(st<now)entries.push({id:uid(),t:st,kind:"symptom",types:[rnd()<.6?"Bloating":"Pain",rnd()<.4?"Gas":"Cramping"],sev:Math.min(10,Math.round(4+rnd()*4+(cd>=17?1:0)))});}
+    });
+    const bt=b+7.5*H;if(bt<now)entries.push({id:uid(),t:bt,kind:"bowel",bristol:[3,4,4,5,6,2][Math.floor(rnd()*6)]});
+    const ct=b+22*H;if(ct<now)entries.push({id:uid(),t:ct,kind:"context",stress:1+Math.floor(rnd()*5),sleep:+(5.5+rnd()*3).toFixed(1)});
+  }
+  return{entries:entries.sort((a,b)=>a.t-b.t),sample:true,trial:null,cycle:{on:true,len:28}};
+}
+if(!state.cycle)state.cycle={on:false,len:28};
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ic=(n,s=28,extra="")=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 48 48" aria-hidden="true" ${extra}><use href="#i-${n}" filter="url(#rough)"/></svg>`;
+const fmtT=t=>new Date(t).toLocaleTimeString("en-US",{hour:"2-digit",minute:"2-digit",hour12:false});
+const fmtD=t=>new Date(t).toLocaleDateString("en-US",{month:"short",day:"numeric"});
+function startOfDay(t){const d=new Date(t);d.setHours(0,0,0,0);return d.getTime()}
+function dayMax(t0,t1){let m=0;for(const e of state.entries)if(e.kind==="symptom"&&e.t>=t0&&e.t<t1&&e.sev>m)m=e.sev;return m}
+function guessTags(text){const s=" "+String(text).toLowerCase()+" ";return TAGS.filter(t=>DICT[t].some(w=>s.includes(w)))}
+
+/* ---------- analysis ---------- */
+function triggerStats(){
+  const meals=state.entries.filter(e=>e.kind==="meal"),sym=state.entries.filter(e=>e.kind==="symptom"&&e.sev>=4);
+  const f=meals.map(m=>({m,h:sym.some(s=>s.t>m.t+.5*H&&s.t<=m.t+8*H)}));
+  const base=f.length?f.filter(x=>x.h).length/f.length:0;
+  const rows=TAGS.map(tag=>{const w=f.filter(x=>x.m.tags.includes(tag)),wo=f.filter(x=>!x.m.tags.includes(tag));
+    const rate=w.length?w.filter(x=>x.h).length/w.length:0,rw=wo.length?wo.filter(x=>x.h).length/wo.length:0;
+    return{tag,n:w.length,rate,lift:rw?rate/rw:(rate?3:0)}}).filter(r=>r.n>0).sort((a,b)=>b.lift-a.lift);
+  return{rows,base,meals:meals.length};
+}
+function liftMap(){const m={};triggerStats().rows.forEach(r=>{if(r.n>=5)m[r.tag]=r.lift});return m}
+function myTop3(){return triggerStats().rows.filter(r=>r.n>=5&&r.lift>=1.3).slice(0,3).map(r=>r.tag)}
+function phaseAt(t){
+  if(!state.cycle.on)return null;
+  const ps=state.entries.filter(e=>e.kind==="period"&&e.t<=t).sort((a,b)=>b.t-a.t)[0];if(!ps)return null;
+  const cd=Math.floor((startOfDay(t)-startOfDay(ps.t))/D)+1;if(cd>state.cycle.len+10)return null;
+  const len=state.cycle.len,ov=len-14;
+  return{cd,phase:cd<=5?0:cd<ov-1?1:cd<=ov+1?2:3};
+}
+function phaseStats(){
+  const sum=[0,0,0,0],n=[0,0,0,0];
+  for(let i=0;i<60;i++){const s=startOfDay(Date.now()-i*D),p=phaseAt(s+12*H);if(!p)continue;sum[p.phase]+=dayMax(s,s+D);n[p.phase]++}
+  return PHASES.map((name,i)=>({name,avg:n[i]?sum[i]/n[i]:null,n:n[i]}));
+}
+function gutWeather(){
+  const now=Date.now(),lift=liftMap(),hits=new Set();let score=0;
+  state.entries.filter(e=>e.kind==="meal"&&e.t>now-8*H).forEach(m=>m.tags.forEach(t=>{if((lift[t]||0)>1.5){score+=lift[t]-1;hits.add(t)}}));
+  const ctx=[...state.entries].reverse().find(e=>e.kind==="context"&&e.t>now-30*H);
+  if(ctx&&ctx.stress>=4){score+=.8;hits.add("a stressful day")}
+  if(ctx&&ctx.sleep<6){score+=.5;hits.add("short sleep")}
+  const ph=phaseAt(now);if(ph){const st=phaseStats(),all=st.filter(s=>s.avg!=null);const mean=all.reduce((a,b)=>a+b.avg,0)/(all.length||1);
+    if(st[ph.phase].avg!=null&&st[ph.phase].avg>mean+.6){score+=.7;hits.add(PHASES[ph.phase].toLowerCase()+" phase")}}
+  const list=[...hits].join(", ");
+  if(score<1)return{icon:"sun",word:"Calm",note:"Looking calm. Nothing recent matches your usual triggers."};
+  if(score<2.5)return{icon:"cloudsun",word:"Unsettled",note:"A few clouds: "+list+". Keep the next meal gentle."};
+  return{icon:"storm",word:"Stormy",note:"Storm warning: "+list+". Rest, sip something warm, eat simple."};
+}
+
+/* ---------- views ---------- */
+const TITLES={today:"Today",insights:"Insights",trial:"Food trial",report:"Doctor report",eatout:"Eat out",together:"Together",settings:"Settings"};
+function render(){
+  $("#dateLabel").textContent=new Date().toLocaleDateString("en-US",{weekday:"long",month:"short",day:"numeric"});
+  document.querySelectorAll("nav [data-tab]").forEach(b=>b.setAttribute("aria-current",b.dataset.tab===tab||(tab==="trial"||tab==="report")&&b.dataset.tab==="insights"?"page":"false"));
+  const v=$("#view");v.classList.remove("view-in");void v.offsetWidth;v.classList.add("view-in");
+  v.innerHTML=(state.sample&&tab!=="settings"?`<div class="banner"><span>Showing 3 weeks of <b>sample data</b>.</span><button data-act="fresh">Start my own log</button></div>`:"")+views[tab]();
+}
+function minis(tags,kind="tag"){return `<div class="minis">${tags.map(t=>`<span title="${esc(t)}">${ic(kind==="sym"?SYM_IC[t]:TAG_IC[t]||"meal",20)}</span>`).join("")}</div>`}
+function entryRow(e){
+  let icon,body;
+  if(e.kind==="meal"){icon=e.photo?`<img class="thumb" src="${e.photo}" alt="">`:ic("meal",32);body=`<div style="min-width:0"><b>${esc(e.name)}</b>${minis(e.tags)}</div>`}
+  else if(e.kind==="symptom"){icon=ic("symptom",32);body=`<div><b>${e.types.map(esc).join(" + ")}</b> <span class="hand" style="color:var(--coral)">${e.sev}/10</span>${minis(e.types,"sym")}</div>`}
+  else if(e.kind==="bowel"){icon=ic("bowel",32);body=`<div><b>Bathroom</b> <span class="muted small">· type ${e.bristol}, ${BRISTOL[e.bristol-1][0].toLowerCase()}</span></div>`}
+  else if(e.kind==="period"){icon=ic("period",32);body=`<div><b>Period started</b> <span class="muted small">· cycle day 1</span></div>`}
+  else{icon=ic("checkin",32);body=`<div><b>Check-in</b> <span class="muted small">· stress ${e.stress}/5 · slept ${e.sleep} h</span></div>`}
+  return `<div class="tl-item"><span class="tl-time">${fmtT(e.t)}</span>${icon}${body}<button class="tl-del" data-del="${e.id}" aria-label="Delete entry">×</button></div>`;
+}
+const views={
+today(){
+  const w=gutWeather(),ph=phaseAt(Date.now()),t0=startOfDay(Date.now());
+  const today=state.entries.filter(e=>e.t>=t0).sort((a,b)=>b.t-a.t);
+  const last=[...state.entries].reverse().find(e=>e.kind==="meal");
+  return `
+  <section class="card sticker weather" aria-label="Gut weather">
+    ${ic(w.icon,78)}
+    <div class="stack" style="gap:4px;min-width:0">
+      <div class="label">Gut weather · next few hours</div>
+      <h1><span class="hl">${w.word}</span></h1>
+      <p class="note">${esc(w.note)}</p>
+      ${ph?`<span class="phase">${ic("period",20)}Cycle day ${ph.cd} · ${PHASES[ph.phase].toLowerCase()}</span>`:""}
+    </div>
+  </section>
+  <section class="stack" style="gap:8px">
+    <div class="quick">
+      <button class="qbtn" data-log="meal">${ic("meal",40)}Meal</button>
+      <button class="qbtn" data-log="symptom">${ic("symptom",40)}Symptom</button>
+      <button class="qbtn" data-log="bowel">${ic("bowel",40)}Bathroom</button>
+      <button class="qbtn" data-log="context">${ic("checkin",40)}Check-in</button>
+      ${state.cycle.on?`<button class="qbtn" data-log="period">${ic("period",40)}Period</button>`:""}
+    </div>
+    <div class="duo">
+      <button class="pillbtn" data-log="meal" data-photo="1">${ic("camera",24)}Snap a plate</button>
+      <button class="pillbtn alt" data-act="voice">${ic("mic",24)}Just say it</button>
+    </div>
+    ${last?`<button class="repeat" data-act="repeat">↻ Same as last time? Log “${esc(last.name)}” now</button>`:""}
+  </section>
+  <section class="card soft">
+    <div class="row" style="justify-content:space-between"><h2>Today's page</h2><span class="hand">${today.length} ${today.length===1?"entry":"entries"}</span></div>
+    ${today.length?`<div class="tl">${today.map(entryRow).join("")}</div>`:`<p class="hand" style="padding:12px 0">Blank page so far. Tap Meal after you eat. It takes 3 seconds.</p>`}
+  </section>`;
+},
+insights(){
+  const {rows,base,meals}=triggerStats(),max=Math.max(2,...rows.map(r=>r.lift));
+  const days=[];for(let i=27;i>=0;i--){const s=startOfDay(Date.now()-i*D);days.push({s,v:dayMax(s,s+D)})}
+  const col=v=>v===0?"var(--sheet)":`color-mix(in srgb,var(--coral) ${12+v*8}%,var(--sheet))`;
+  const bowel=state.entries.filter(e=>e.kind==="bowel"&&e.t>Date.now()-14*D),normal=bowel.filter(b=>b.bristol>=3&&b.bristol<=4).length;
+  const ps=state.cycle.on?phaseStats():null,pmax=ps?Math.max(1,...ps.map(p=>p.avg||0)):1;
+  return `
+  <section class="card sticker stack" style="gap:6px">
+    <h2><span class="hl">Your likely triggers</span></h2>
+    <p class="small muted" style="margin-bottom:4px">How much more often a symptom of 4/10 or worse showed up within 8 hours of eating each food type, compared with meals without it.</p>
+    ${rows.map(r=>`<div class="bar-row">${ic(TAG_IC[r.tag],28)}<span class="small">${esc(r.tag)}</span>
+      <div class="bar-track"><div class="bar-fill" style="width:${Math.min(100,r.lift/max*100)}%;color:${r.lift>=1.5?"var(--coral)":"var(--teal)"}"></div></div>
+      <span class="bar-val" style="color:${r.lift>=1.5?"var(--coral)":"var(--ink)"}">${r.lift.toFixed(1)}×</span></div>
+      <div class="small muted" style="margin:-4px 0 4px 38px">${r.n} meals · ${Math.round(r.rate*100)}% followed by symptoms ${r.n<5?'<span class="pill pill-lo">too few meals</span>':r.lift>=1.5?'<span class="pill pill-hi">suspect</span>':""}</div>`).join("")||'<p class="hand">Log a few meals and symptoms. Patterns appear after about a week.</p>'}
+    <p class="hand" style="margin-top:4px">${meals} meals so far · ${Math.round(base*100)}% were followed by symptoms. These are hints, not a diagnosis.</p>
+  </section>
+  <div class="duo">
+    <button class="card linkcard" data-tab="trial" style="grid-template-columns:auto 1fr">${ic("trial",40)}<span><b>Food trial</b><br><span class="small muted">${state.trial?"Day "+Math.min(7,Math.floor((Date.now()-state.trial.start)/D)+1)+" of 7":"Test one suspect"}</span></span></button>
+    <button class="card linkcard" data-tab="report" style="grid-template-columns:auto 1fr">${ic("report",40)}<span><b>Doctor report</b><br><span class="small muted">14-day summary</span></span></button>
+  </div>
+  ${ps?`<section class="card soft">
+    <div class="row" style="justify-content:space-between">${ic("period",30)}<h2 style="flex:1">Cycle and symptoms</h2></div>
+    <div class="phasebars">${ps.map(p=>`<div class="col"><span class="v">${p.avg==null?"–":p.avg.toFixed(1)}</span><div class="bar" style="height:${p.avg==null?4:Math.max(6,p.avg/pmax*80)}%"></div><span class="small muted">${p.name}</span></div>`).join("")}</div>
+    <p class="small muted" style="margin-top:8px">Average worst symptom per day in each phase (0–10). ${(()=>{const s=ps.filter(p=>p.avg!=null).sort((a,b)=>b.avg-a.avg)[0];return s?`Your gut is roughest in the <b>${s.name.toLowerCase()}</b> phase.`:"Log a period start to see this."})()}</p>
+  </section>`:""}
+  <section class="card soft">
+    <h2 style="margin-bottom:10px">4 weeks at a glance</h2>
+    <div class="heat">${days.map(d=>`<div title="${fmtD(d.s)}: worst ${d.v}/10" style="background:${col(d.v)}">${d.v||""}</div>`).join("")}</div>
+    <p class="small muted" style="margin-top:8px">Each square is a day. The number is that day's worst symptom.</p>
+  </section>
+  <section class="card soft statgrid">
+    <div class="stat"><b>${bowel.length}</b><span class="small muted">bathroom logs, 14 days</span></div>
+    <div class="stat"><b>${bowel.length?Math.round(normal/bowel.length*100):0}%</b><span class="small muted">Bristol type 3–4</span></div>
+    <div class="stat"><b>${days.slice(-14).filter(d=>d.v===0).length}</b><span class="small muted">symptom-free days</span></div>
+  </section>`;
+},
+trial(){
+  const tr=state.trial;
+  if(!tr){
+    const st=triggerStats().rows,sus=st.filter(r=>r.n>=5&&r.lift>=1.5);
+    return `<section class="card sticker stack">
+      <div class="row">${ic("trial",56)}<div style="flex:1;min-width:0"><div class="label">Experiment on yourself</div><h2><span class="hl">Skip one food type for 7 days</span></h2></div></div>
+      <p class="small">Pick one suspect and cut it out for a week. GutLog compares your worst daily symptom during the trial with the week before. Change one thing at a time to get a clear answer.</p>
+      <div class="label">Suspects from your data</div>
+      <div class="tagrid">${(sus.length?sus:st.slice(0,3)).map(r=>`<button class="tag" data-trial="${esc(r.tag)}">${ic(TAG_IC[r.tag],34)}${esc(r.tag)}<span class="hand" style="font-size:17px;color:var(--coral)">${r.lift.toFixed(1)}×</span></button>`).join("")}</div>
+      <p class="small muted">Talk with your doctor or a dietitian before any long-term elimination diet.</p>
+    </section><button class="ghost" data-tab="insights">Back to Insights</button>`;
+  }
+  const day=Math.min(7,Math.floor((Date.now()-tr.start)/D)+1);
+  const avg=(a,b)=>{let s=0,n=0;for(let t=a;t<b&&t<Date.now();t+=D){s+=dayMax(t,t+D);n++}return n?s/n:0};
+  const before=avg(tr.start-7*D,tr.start),during=avg(tr.start,tr.start+7*D);
+  const slips=state.entries.filter(e=>e.kind==="meal"&&e.t>=tr.start&&e.tags.includes(tr.tag)).length;
+  return `<section class="card sticker stack">
+    <div class="row">${ic(TAG_IC[tr.tag],56)}<div><div class="label">Day ${day} of 7</div><h2><span class="hl">No ${esc(tr.tag)}</span></h2></div></div>
+    <div class="row" style="gap:6px">${[1,2,3,4,5,6,7].map(i=>`<span style="flex:1;height:16px;border:1.5px solid var(--ink);border-radius:6px 4px 7px 5px;${i<=day?"background:var(--marker)":""}"></span>`).join("")}</div>
+    <div class="statgrid">
+      <div class="stat"><b>${before.toFixed(1)}</b><span class="small muted">worst symptom / day, week before</span></div>
+      <div class="stat"><b style="color:${during<before?"var(--teal)":"var(--coral)"}">${during.toFixed(1)}</b><span class="small muted">worst symptom / day, so far</span></div>
+      <div class="stat"><b>${slips}</b><span class="small muted">slip-ups</span></div>
+    </div>
+    <p class="hand">${day<7?"Keep going! Results are clearer after a full week.":during<before-1?`Symptoms dropped by ${(before-during).toFixed(1)} points. ${esc(tr.tag)} is likely a trigger for you.`:`No clear change. ${esc(tr.tag)} may not be your main trigger.`}</p>
+    <button class="ghost" data-act="endtrial">End trial</button>
+  </section>`;
+},
+report(){
+  return `<section class="card sticker stack">
+    <div class="row">${ic("report",48)}<p class="small" style="flex:1">A 14-day summary for your doctor or dietitian. Copy it into a message or your notes.</p></div>
+    <pre class="report" id="reportText">${esc(reportText())}</pre>
+    <button class="primary" data-act="copy">Copy report</button>
+  </section><button class="ghost" data-tab="insights">Back to Insights</button>`;
+},
+eatout(){
+  const menu=$("#f-menu")?$("#f-menu").value:(state.menuDraft??"Mapo tofu\nCreamy mushroom pasta\nGrilled salmon with rice\nGarlic naan\nMiso soup\nMilk tea");
+  if(!menuResults)menuResults=localMenu(menu);
+  return `
+  <section class="card sticker stack">
+    <div class="row">${ic("eatout",48)}<div style="flex:1;min-width:0"><div class="label">Restaurant mode</div><h2><span class="hl">What's safe on this menu?</span></h2></div></div>
+    <p class="small">Type or paste dishes, one per line. GutLog checks each one against <b>your own</b> trigger history and suggests what to ask the waiter.</p>
+    <div class="field"><label class="label" for="f-menu">Dishes</label><textarea id="f-menu" rows="5">${esc(menu)}</textarea></div>
+    <div class="duo">
+      <button class="pillbtn" data-act="checkmenu">${ic("spark",22)}Check dishes</button>
+      ${aiImgs()?`<label class="pillbtn alt btn">${ic("camera",22)}Scan a menu<input type="file" id="f-menuphoto" accept="image/*" capture="environment" hidden></label>`:`<button class="pillbtn alt" data-act="clearmenu">Clear</button>`}
+    </div>
+    <div class="status" id="menuStatus">${state.sample&&!menuAI?"Example menu. Replace it with your own.":""}</div>
+  </section>
+  <section class="card soft">
+    <div class="row" style="justify-content:space-between"><h2>For your gut</h2>${menuAI?`<span class="ai">${ic("spark",14)}Smart read</span>`:`<span class="small muted">keyword check</span>`}</div>
+    <div>${menuResults.map(d=>{const r=riskOf(d.tags);return `<div class="dish">
+      <div style="min-width:0"><b>${esc(d.dish)}</b>${d.tags.length?minis(d.tags):'<div class="small muted">No common triggers found</div>'}
+        <div class="small muted">${r.why}</div>${d.tags.length&&r.level!=="safe"?`<div class="tip">→ ${esc(d.tip||SWAPS[r.worst]||"")}</div>`:""}</div>
+      <span class="stamp s-${r.level==="safe"?"safe":r.level==="careful"?"care":"risk"}">${r.level==="safe"?"SAFE":r.level==="careful"?"CAREFUL":"RISKY"}</span></div>`}).join("")||'<p class="hand">Add a dish above.</p>'}</div>
+  </section>`;
+},
+together(){
+  const top=myTop3(),mine=board.find(b=>b.id===caps.uid);
+  const N=board.length,counts={};board.forEach(b=>(Array.isArray(b.top)?b.top:[]).forEach(t=>{if(TAGS.includes(t))counts[t]=(counts[t]||0)+1}));
+  const rows=Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+  const tips=board.filter(b=>typeof b.tip==="string"&&b.tip.trim()).sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,6);
+  let boardHtml;
+  if(!boardApi)boardHtml=`<p class="hand">${caps.dbTried?"The community board is offline right now. Your own log still works.":"Connecting to the board…"}</p>`;
+  else if(boardState==="loading")boardHtml=`<p class="hand">Loading the board…</p>`;
+  else if(boardState==="error")boardHtml=`<p class="hand">The board couldn't load right now. Your own log is not affected.</p>`;
+  else if(!N)boardHtml=`<p class="hand">No one has shared yet. Be the first. Your share helps the next person who just got diagnosed.</p>`;
+  else boardHtml=rows.map(([t,c])=>`<div class="board-row">${ic(TAG_IC[t],28)}<div><div class="name">${esc(t)}</div><div class="bar-track" style="height:12px"><div class="bar-fill" style="width:${c/N*100}%;color:var(--lilac)"></div></div></div><span class="bar-val">${Math.round(c/N*100)}%</span></div>`).join("");
+  return `
+  <section class="card sticker stack">
+    <div class="row">${ic("together",48)}<div style="flex:1;min-width:0"><div class="label">Anonymous trigger board</div><h2><span class="hl">You're not the only one</span></h2></div></div>
+    <p class="small">${N?`<b>${N}</b> ${N===1?"person has":"people have"} shared their top triggers. The bars show the share of people who named each one.`:"People with IBS share their top 3 triggers, with no name and no food log attached."}</p>
+    ${boardHtml}
+  </section>
+  ${tips.length?`<section class="stack" style="gap:10px"><h2>Notes from the board</h2>${tips.map(t=>`<div class="tipcard"><q>${esc(t.tip.slice(0,140))}</q>${minis((t.top||[]).filter(x=>TAGS.includes(x)))}</div>`).join("")}</section>`:""}
+  <section class="card soft stack">
+    <h2>${mine?"You're on the board":"Add yours"}</h2>
+    <div class="label">Your top triggers, from your data</div>
+    ${top.length?`<div class="row">${top.map(t=>`<span class="row" style="gap:4px">${ic(TAG_IC[t],28)}<span class="small">${esc(t)}</span></span>`).join("")}</div>`:`<p class="small muted">Not enough data yet. Log meals and symptoms for about a week first.</p>`}
+    <div class="field"><label class="label" for="f-tip">One tip for others (optional)</label><input id="f-tip" type="text" maxlength="140" placeholder="e.g. Peppermint tea helps me after hot pot" value="${esc(mine&&mine.tip||"")}"></div>
+    <p class="small muted">Shared: these food types and your tip. Never shared: your name, meals, times or symptoms.</p>
+    <button class="primary" data-act="share" ${!boardApi||!top.length?"disabled":""}>${mine?"Update my share":"Share anonymously"}</button>
+    ${mine?`<button class="ghost danger" data-act="unshare">Remove me from the board</button>`:""}
+  </section>`;
+},
+settings(){
+  return `<section class="card sticker stack">
+    <h2><span class="hl">Cycle tracking</span></h2>
+    <div class="toggle-row"><span class="small">Link symptoms to your menstrual cycle. Many people with IBS feel worse before and during their period.</span><button class="switch" data-act="cycle" aria-pressed="${state.cycle.on}" aria-label="Track my cycle"></button></div>
+    ${state.cycle.on?`<div class="field"><label class="label" for="f-len">Usual cycle length (days)</label><input id="f-len" type="number" min="20" max="45" value="${state.cycle.len}"></div>`:""}
+  </section>
+  <section class="card soft stack">
+    <h2>Your data</h2>
+    <p class="small">Your log stays on this device. Photos are shrunk to small thumbnails. Only things you choose to share appear on the Together board.</p>
+    <p class="hand">${state.entries.length} entries saved.</p>
+    <button class="ghost" data-act="sample">Load sample data</button>
+    <div id="clearZone"><button class="ghost danger" data-act="askclear">Delete all my data</button></div>
+  </section>
+  <section class="card soft stack">
+    <h2>Put it on your home screen</h2>
+    <p class="small">On iPhone: open GutLog in Safari, tap Share, then “Add to Home Screen”. It opens full-screen like an app.</p>
+  </section>
+  <button class="ghost" data-tab="today">Back to Today</button>`;
+}
+};
+function riskOf(tags){
+  const lift=liftMap();let worst=null,wl=0;
+  tags.forEach(t=>{const l=lift[t]??1.2;if(l>wl){wl=l;worst=t}});
+  if(!tags.length)return{level:"safe",why:"",worst};
+  const level=wl>=2?"risky":wl>=1.3?"careful":"safe";
+  const why=lift[worst]!=null?(wl>=1.05?`Has ${worst.toLowerCase()}: ${wl.toFixed(1)}× more symptoms for you`:`Has ${worst.toLowerCase()}: usually fine for you`):`Has ${worst.toLowerCase()}: not enough of your own data yet`;
+  return{level,why,worst};
+}
+function localMenu(text){return String(text).split(/\n|,/).map(s=>s.trim()).filter(Boolean).slice(0,20).map(d=>({dish:d,tags:guessTags(d),tip:""}))}
+
+function reportText(){
+  const now=Date.now(),from=now-14*D,E=state.entries.filter(e=>e.t>=from);
+  const sym=E.filter(e=>e.kind==="symptom"),bowel=E.filter(e=>e.kind==="bowel"),ctx=E.filter(e=>e.kind==="context");
+  const counts={};sym.forEach(s=>s.types.forEach(t=>counts[t]=(counts[t]||0)+1));
+  const sus=triggerStats().rows.filter(r=>r.n>=5).slice(0,3);
+  const avg=a=>a.length?(a.reduce((x,y)=>x+y,0)/a.length).toFixed(1):"–";
+  const ps=state.cycle.on?phaseStats().filter(p=>p.avg!=null):[];
+  return `GUTLOG SUMMARY  ${fmtD(from)} – ${fmtD(now)}
+--------------------------------------
+Symptom episodes:   ${sym.length}
+Average severity:   ${avg(sym.map(s=>s.sev))} / 10
+Most common:        ${Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,v])=>`${k} (${v})`).join(", ")||"–"}
+Symptom-free days:  ${[...Array(14)].filter((_,i)=>{const s=startOfDay(now-i*D);return dayMax(s,s+D)===0}).length} of 14
+
+Bowel movements (Bristol type)
+  ${[1,2,3,4,5,6,7].map(n=>`T${n}:${bowel.filter(b=>b.bristol===n).length}`).join("  ")}
+
+Possible triggers (all logs)
+${sus.map(r=>`  ${r.tag.padEnd(14)} ${r.lift.toFixed(1)}x more likely  (n=${r.n})`).join("\n")||"  Not enough data yet"}
+${ps.length?`\nWorst symptom by cycle phase (avg/day)\n${ps.map(p=>`  ${p.name.padEnd(11)} ${p.avg.toFixed(1)}`).join("\n")}\n`:""}
+Lifestyle
+  Avg stress: ${avg(ctx.map(c=>c.stress))} / 5   Avg sleep: ${avg(ctx.map(c=>c.sleep))} h
+${state.trial?`\nCurrent food trial: avoiding ${state.trial.tag} since ${fmtD(state.trial.start)}\n`:""}
+Self-tracked data. Not a diagnosis.`;
+}
+
+/* ---------- sheets ---------- */
+function nowLocal(){const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)}
+function sheet(inner,label){$("#sheetHost").innerHTML=`<div class="scrim" data-act="close"></div><div class="sheet" role="dialog" aria-label="${label}"><div class="sheet-inner"><div class="grab"></div>${inner}</div></div>`}
+function closeSheet(){if(caps.dict&&caps.dict.active())caps.dict.stop().catch(()=>{});$("#sheetHost").innerHTML="";draftPhoto=null}
+function openChooser(){
+  sheet(`<h2>What happened?</h2><div class="quick">
+    <button class="qbtn" data-log="meal">${ic("meal",40)}Meal</button><button class="qbtn" data-log="symptom">${ic("symptom",40)}Symptom</button>
+    <button class="qbtn" data-log="bowel">${ic("bowel",40)}Bathroom</button><button class="qbtn" data-log="context">${ic("checkin",40)}Check-in</button>
+    ${state.cycle.on?`<button class="qbtn" data-log="period">${ic("period",40)}Period</button>`:""}</div>
+    <div class="duo"><button class="pillbtn" data-log="meal" data-photo="1">${ic("camera",24)}Snap a plate</button><button class="pillbtn alt" data-act="voice">${ic("mic",24)}Just say it</button></div>`,"Log");
+}
+function openLog(kind,photoFirst){
+  const time=`<div class="field"><label class="label" for="f-time">When</label><input id="f-time" type="datetime-local" value="${nowLocal()}"></div>`;
+  let b="";
+  if(kind==="meal")b=`<h2>${ic("meal",34)} Log a meal</h2>
+    <label class="photo-drop btn" id="photoDrop">${ic("camera",44)}<span><b>Snap your plate</b><br><span class="small muted">${aiImgs()?"GutLog names the dish and tags it for you":"Adds a thumbnail to your log"}</span></span><input type="file" id="f-photo" accept="image/*" capture="environment" hidden></label>
+    <div class="status" id="photoStatus"></div>
+    <div class="field"><label class="label" for="f-name">What did you eat?</label><input id="f-name" type="text" placeholder="e.g. Beef noodle soup" autocomplete="off"></div>
+    <div class="field"><span class="label">Tap what was in it</span><div class="tagrid">${TAGS.map(t=>`<button class="tag" aria-pressed="false" data-tog="${t}">${ic(TAG_IC[t],34)}${t}</button>`).join("")}</div></div>${time}`;
+  if(kind==="symptom")b=`<h2>${ic("symptom",34)} How's your gut?</h2>
+    <div class="field"><span class="label">What are you feeling?</span><div class="tagrid">${SYMPTOMS.map(t=>`<button class="tag flare" aria-pressed="false" data-tog="${t}">${ic(SYM_IC[t],34)}${t}</button>`).join("")}</div></div>
+    <div class="field"><div class="sev-row"><label class="label" for="f-sev">How bad?</label><span class="sev-num" id="sevOut">5</span></div><input id="f-sev" type="range" min="1" max="10" value="5"><div class="sev-row hand" style="font-size:17px"><span>barely there</span><span>worst ever</span></div></div>${time}`;
+  if(kind==="bowel")b=`<h2>${ic("bowel",34)} Bathroom</h2>
+    <div class="field"><span class="label">Bristol stool type</span><div class="seg">${BRISTOL.map((x,i)=>`<button aria-pressed="${i===3}" data-bristol="${i+1}" title="${x[0]}">${i+1}</button>`).join("")}</div>
+    <div class="hand" id="bristolOut">Type 4: smooth & soft (normal)</div></div>${time}`;
+  if(kind==="context")b=`<h2>${ic("checkin",34)} Daily check-in</h2>
+    <div class="field"><div class="sev-row"><label class="label" for="f-stress">Stress today</label><span class="sev-num" id="stressOut" style="color:var(--lilac)">3</span></div><input id="f-stress" type="range" min="1" max="5" value="3"><div class="sev-row hand" style="font-size:17px"><span>relaxed</span><span>frazzled</span></div></div>
+    <div class="field"><label class="label" for="f-sleep">Hours slept last night</label><input id="f-sleep" type="number" min="0" max="14" step="0.5" value="7"></div>${time}`;
+  if(kind==="period")b=`<h2>${ic("period",34)} Period started</h2><p class="small">This marks cycle day 1. GutLog uses it to compare your symptoms across cycle phases.</p>${time}`;
+  sheet(`<div class="stack" data-kind="${kind}">${b}<button class="primary" data-act="save">Save</button><button class="ghost" data-act="close">Cancel</button></div>`,"Log "+kind);
+  if(kind==="meal"&&!photoFirst)$("#f-name").focus();
+  if(photoFirst)$("#f-photo").click();
+}
+async function shrink(file){
+  const url=URL.createObjectURL(file);
+  try{const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
+    const s=128,c=document.createElement("canvas");c.width=c.height=s;const k=Math.max(s/img.width,s/img.height),w=img.width*k,h=img.height*k;
+    c.getContext("2d").drawImage(img,(s-w)/2,(s-h)/2,w,h);return c.toDataURL("image/jpeg",.7)}catch(e){return null}finally{URL.revokeObjectURL(url)}
+}
+async function onMealPhoto(file){
+  draftPhoto=await shrink(file);
+  const drop=$("#photoDrop");if(drop&&draftPhoto)drop.querySelector("svg").outerHTML=`<img src="${draftPhoto}" alt="Your plate">`;
+  const st=$("#photoStatus");if(!aiImgs()){if(st)st.textContent="Photo added. Type the dish name below.";return}
+  st.textContent="Reading your plate…";
+  try{
+    const r=await askAI("meal",file,`You help someone with IBS keep a food diary. Look at the photo of their meal. Reply with only JSON: {"name": short dish name in English, "tags": array using only these exact values that likely apply: ${JSON.stringify(TAGS)}, "note": one short sentence naming likely trigger ingredients}. Example: {"name":"Beef noodle soup","tags":["Gluten","High-FODMAP"],"note":"Wheat noodles; broth likely has garlic and onion."}`);
+    if(!$("#f-name"))return;
+    if(r&&typeof r.name==="string"&&!$("#f-name").value)$("#f-name").value=r.name.slice(0,60);
+    (Array.isArray(r&&r.tags)?r.tags:[]).filter(t=>TAGS.includes(t)).forEach(t=>{const b=document.querySelector(`[data-tog="${CSS.escape(t)}"]`);if(b)b.setAttribute("aria-pressed","true")});
+    st.innerHTML=`<span class="ai">${ic("spark",14)}Smart tag</span> ${esc(r&&r.note||"Tagged. Check it looks right.")}`;
+  }catch(e){st.textContent=e&&e.code==="not_granted"?"Photo added. Type the dish name below.":"Couldn't read the photo. Type the dish name below."}
+}
+function saveLog(){
+  const box=document.querySelector("[data-kind]"),kind=box.dataset.kind;
+  const t=new Date($("#f-time").value).getTime()||Date.now();
+  const picked=[...box.querySelectorAll('[data-tog][aria-pressed="true"]')].map(b=>b.dataset.tog);
+  const e={id:uid(),t,kind};
+  if(kind==="meal"){const n=$("#f-name").value.trim();if(!n){toast("Add what you ate first");$("#f-name").focus();return}e.name=n;e.tags=picked.length?picked:guessTags(n);if(draftPhoto)e.photo=draftPhoto}
+  if(kind==="symptom"){if(!picked.length){toast("Pick at least one symptom");return}e.types=picked;e.sev=+$("#f-sev").value}
+  if(kind==="bowel")e.bristol=+box.querySelector('[data-bristol][aria-pressed="true"]').dataset.bristol;
+  if(kind==="context"){e.stress=+$("#f-stress").value;e.sleep=+$("#f-sleep").value}
+  addEntries([e]);closeSheet();tab="today";render();toast(kind==="meal"?"Logged. Bon appétit!":"Saved");
+}
+function addEntries(list){state.entries.push(...list);state.entries.sort((a,b)=>a.t-b.t);save()}
+
+/* voice */
+function openVoice(){
+  voiceItems=null;
+  sheet(`<h2>${ic("mic",34)} Just say it</h2>
+    <p class="small">Say what happened in your own words. For example: <span class="hand">“Had a milk tea at 3, now I'm bloated, maybe a 6.”</span></p>
+    ${caps.dict?`<button class="mic" data-act="mic" id="micBtn" aria-label="Start talking">${ic("mic",48)}</button><div class="hand" id="micState" style="text-align:center">Tap to talk</div>`:`<p class="small muted">Voice input works in Chrome and the Claude desktop app. You can type the same sentence here.</p>`}
+    <div class="field"><label class="label" for="f-voice">What you said</label><textarea id="f-voice" rows="3" placeholder="Had a milk tea at 3, now I'm bloated, maybe a 6"></textarea><span class="partial small" id="partial"></span></div>
+    <button class="primary" data-act="parse">Turn into log entries</button>
+    <div class="status" id="voiceStatus"></div><div class="preview" id="voicePreview"></div>
+    <button class="ghost" data-act="close">Cancel</button>`,"Voice log");
+}
+async function parseVoice(){
+  const text=$("#f-voice").value.trim(),st=$("#voiceStatus");if(!text){toast("Say or type something first");return}
+  const now=new Date();let items=null,ai=false;
+  if(aiOn()){
+    st.textContent="Sorting that into your diary…";
+    try{
+      const r=await askAI("voice",null,`Turn this IBS diary note into structured entries. Current local time: ${now.toString()}.
+Reply with only a JSON array. Each item is one of:
+{"kind":"meal","name":string,"tags":[only from ${JSON.stringify(TAGS)}],"minutesAgo":number}
+{"kind":"symptom","types":[only from ${JSON.stringify(SYMPTOMS)}],"sev":1-10,"minutesAgo":number}
+{"kind":"bowel","bristol":1-7,"minutesAgo":number}
+{"kind":"context","stress":1-5,"sleep":hours}
+Guess sensible values when vague (e.g. "pretty bad" = 7). Use minutesAgo 0 for "now".
+Note: """${text.slice(0,1500)}"""`,{text:text.slice(0,1500)});
+      if(Array.isArray(r)){items=r;ai=true}
+    }catch(e){}
+  }
+  if(!items){items=[];const tags=guessTags(text),syms=SYMPTOMS.filter(s=>text.toLowerCase().includes(s.toLowerCase().replace("ing","")));
+    if(tags.length||/ate|had|eat|drank/i.test(text))items.push({kind:"meal",name:text.slice(0,40),tags,minutesAgo:0});
+    if(syms.length)items.push({kind:"symptom",types:syms,sev:+(text.match(/\b([1-9]|10)\b/)||[0,5])[1],minutesAgo:0});}
+  voiceItems=items.map(normalize).filter(Boolean);
+  st.innerHTML=voiceItems.length?(ai?`<span class="ai">${ic("spark",14)}Smart sort</span> Here's what I heard:`:"Here's what I picked up:"):"I couldn't find a meal or symptom in that. Try adding what you ate or felt.";
+  $("#voicePreview").innerHTML=voiceItems.map(e=>`<div>${ic(e.kind==="context"?"checkin":e.kind,26)}<span><span class="hand">${fmtT(e.t)}</span> ${e.kind==="meal"?esc(e.name)+" "+e.tags.map(esc).join(", "):e.kind==="symptom"?e.types.join(" + ")+" · "+e.sev+"/10":e.kind==="bowel"?"Bristol type "+e.bristol:"Stress "+e.stress+"/5 · sleep "+e.sleep+" h"}</span></div>`).join("")+(voiceItems.length?`<button class="primary" data-act="savevoice">Save ${voiceItems.length} ${voiceItems.length===1?"entry":"entries"}</button>`:"");
+}
+function normalize(x){
+  if(!x||typeof x!=="object")return null;const t=Date.now()-Math.max(0,Math.min(2880,+x.minutesAgo||0))*60e3,e={id:uid(),t,kind:x.kind};
+  if(x.kind==="meal"){if(!x.name)return null;e.name=String(x.name).slice(0,60);e.tags=(Array.isArray(x.tags)?x.tags:[]).filter(t=>TAGS.includes(t));return e}
+  if(x.kind==="symptom"){e.types=(Array.isArray(x.types)?x.types:[]).filter(t=>SYMPTOMS.includes(t));if(!e.types.length)return null;e.sev=Math.max(1,Math.min(10,Math.round(+x.sev||5)));return e}
+  if(x.kind==="bowel"){e.bristol=Math.max(1,Math.min(7,Math.round(+x.bristol||4)));return e}
+  if(x.kind==="context"){e.stress=Math.max(1,Math.min(5,Math.round(+x.stress||3)));e.sleep=Math.max(0,Math.min(14,+x.sleep||7));return e}
+  return null;
+}
+
+/* menu */
+async function checkMenu(file){
+  const text=$("#f-menu").value;state.menuDraft=text;save();const st=$("#menuStatus");
+  if(!aiOn()){menuResults=localMenu(text);menuAI=false;render();return}
+  st.textContent=file?"Reading the menu…":"Checking each dish…";
+  try{
+    const r=await askAI("menu",file||null,`You help someone with IBS order at a restaurant. ${file?"Read the dishes on this menu photo (max 15).":"Dishes:\n"+text.slice(0,2000)}
+For each dish, guess the likely trigger categories from ingredients typically used. Reply with only a JSON array of {"dish":string,"tags":[only from ${JSON.stringify(TAGS)}],"tip":"one short thing to ask the waiter, under 10 words"}.`,{text:file?"":text.slice(0,2000)});
+    if(Array.isArray(r)){menuResults=r.filter(d=>d&&d.dish).slice(0,20).map(d=>({dish:String(d.dish).slice(0,60),tags:(Array.isArray(d.tags)?d.tags:[]).filter(t=>TAGS.includes(t)),tip:typeof d.tip==="string"?d.tip.slice(0,80):""}));menuAI=true;
+      if(file){state.menuDraft=menuResults.map(d=>d.dish).join("\n")}}
+  }catch(e){menuResults=localMenu(text);menuAI=false}
+  render();
+}
+
+/* community */
+async function share(){
+  const top=myTop3();if(!boardApi||!top.length)return;
+  const tip=($("#f-tip").value||"").trim().slice(0,140);
+  try{await boardApi.save(top,tip);toast("Shared. Thank you!")}catch(e){toast("Couldn't share right now")}
+}
+async function unshare(){if(!boardApi)return;try{await boardApi.remove();toast("Removed from the board")}catch(e){toast("Couldn't remove right now")}}
+
+let tt;function toast(m){clearTimeout(tt);let el=document.querySelector(".toast");if(!el){el=document.createElement("div");el.className="toast";el.setAttribute("role","status");document.body.appendChild(el)}el.textContent=m;tt=setTimeout(()=>el.remove(),1900)}
+
+/* ---------- events ---------- */
+document.addEventListener("click",ev=>{
+  const b=ev.target.closest("button,[data-act]");if(!b)return;
+  if(b.dataset.tab){tab=b.dataset.tab;closeSheet();render();scrollTo(0,0);if(tab==="together"&&boardApi)boardApi.refresh();return}
+  if(b.dataset.log){if(b.dataset.log==="period"&&!b.closest(".sheet")){openLog("period");return}openLog(b.dataset.log,!!b.dataset.photo);return}
+  if(b.dataset.tog){b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true");return}
+  if(b.dataset.bristol){b.parentNode.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));const i=+b.dataset.bristol;$("#bristolOut").textContent=`Type ${i}: ${BRISTOL[i-1][0].toLowerCase()} (${BRISTOL[i-1][1]})`;return}
+  if(b.dataset.del){state.entries=state.entries.filter(e=>e.id!==b.dataset.del);save();render();toast("Deleted");return}
+  if(b.dataset.trial){state.trial={tag:b.dataset.trial,start:Date.now()};save();render();toast("Trial started. You've got this!");return}
+  const a=b.dataset.act;
+  if(a==="chooser")openChooser();
+  if(a==="close")closeSheet();
+  if(a==="save")saveLog();
+  if(a==="voice")openVoice();
+  if(a==="mic"&&caps.dict){
+    if(caps.dict.active())caps.dict.stop().catch(()=>{});
+    else caps.dict.start().catch(e=>{const s=$("#micState");if(s)s.textContent=e.code==="not_granted"?"Microphone is off. Type instead.":"Couldn't start listening. Try again or type.";});
+  }
+  if(a==="parse")parseVoice();
+  if(a==="savevoice"&&voiceItems){addEntries(voiceItems);closeSheet();tab="today";render();toast("Saved from your voice note")}
+  if(a==="repeat"){const m=[...state.entries].reverse().find(e=>e.kind==="meal");addEntries([{...m,id:uid(),t:Date.now()}]);render();toast("Logged "+m.name)}
+  if(a==="endtrial"){state.trial=null;save();render()}
+  if(a==="checkmenu")checkMenu();
+  if(a==="clearmenu"){$("#f-menu").value="";state.menuDraft="";menuResults=[];render();$("#f-menu").focus()}
+  if(a==="share")share();
+  if(a==="unshare")unshare();
+  if(a==="cycle"){state.cycle.on=!state.cycle.on;save();render()}
+  if(a==="fresh"||a==="doclear"){state={entries:[],sample:false,trial:null,cycle:{on:state.cycle.on,len:state.cycle.len}};save();menuResults=null;tab="today";render();toast("Fresh notebook. Let's go!")}
+  if(a==="sample"){state=sample();save();menuResults=null;tab="today";render()}
+  if(a==="askclear")$("#clearZone").innerHTML=`<div class="stack" style="gap:8px"><p class="small">This deletes all ${state.entries.length} entries from this device. It can't be undone.</p><button class="ghost danger" data-act="doclear">Yes, delete everything</button><button class="ghost" data-act="cancelclear">Keep my data</button></div>`;
+  if(a==="cancelclear")render();
+  if(a==="copy"){const txt=reportText();try{navigator.clipboard.writeText(txt).then(()=>toast("Report copied"),()=>{selectReport();toast("Selected. Copy it manually")})}catch(e){selectReport()}}
+});
+function selectReport(){const r=document.createRange();r.selectNodeContents($("#reportText"));const s=getSelection();s.removeAllRanges();s.addRange(r)}
+document.addEventListener("change",ev=>{
+  const f=ev.target.files&&ev.target.files[0];
+  if(ev.target.id==="f-photo"&&f)onMealPhoto(f);
+  if(ev.target.id==="f-menuphoto"&&f)checkMenu(f);
+  if(ev.target.id==="f-len"){state.cycle.len=Math.max(20,Math.min(45,+ev.target.value||28));save()}
+});
+document.addEventListener("input",ev=>{
+  if(ev.target.id==="f-sev")$("#sevOut").textContent=ev.target.value;
+  if(ev.target.id==="f-stress")$("#stressOut").textContent=ev.target.value;
+  if(ev.target.id==="f-menu"){state.menuDraft=ev.target.value;menuResults=localMenu(ev.target.value);menuAI=false;save()}
+});
+document.addEventListener("keydown",ev=>{if(ev.key==="Escape")closeSheet();if(ev.key==="Enter"&&ev.target.id==="f-name")saveLog()});
+
+render();
+
+/* ---------- smart features start-up: Claude runtime → your server → browser → off ---------- */
+function wireDict(d){
+  caps.dict=d;
+  d.onFinal(({text})=>{const f=$("#f-voice");if(f){f.value=(f.value?f.value:"")+(f.value?text:text.trimStart())}const p=$("#partial");if(p)p.textContent=""});
+  d.onPartial(({text})=>{const p=$("#partial");if(p)p.textContent=text});
+  d.onState(({state:s,reason})=>{const m=$("#micBtn"),l=$("#micState");if(!m)return;m.classList.toggle("on",s!=="idle");l.textContent=s==="listening"?"Listening… tap to stop":s==="starting"?"Getting ready…":s==="finishing"?"Wrapping up…":reason==="not_granted"?"Microphone is off. Type instead.":"Tap to talk"});
+}
+async function startFallbacks(){
+  if(!caps.dict){const w=webSpeech();if(w)wireDict(w)}
+  if(!boardApi&&API_BASE){boardApi=await workerBoard();if(boardApi)boardApi.refresh()}
+  caps.dbTried=true;if(tab==="together"||tab==="eatout")render();
+}
+if(window.claude&&claude.use){
+  Promise.all([
+    claude.use("sample").then(async s=>{if(!s)return;caps.sample=s;const l=await s.limits().catch(()=>null);caps.imgs=!!(l&&l.images);if(tab==="eatout"||tab==="today")render()}).catch(()=>{}),
+    claude.use("dictation").then(d=>{if(d)wireDict(d)}).catch(()=>{}),
+    Promise.all([claude.use("db"),claude.use("user")]).then(async([db,user])=>{
+      if(!db||!user)return;const id=await user.id();if(!id)return;
+      caps.uid=id;
+      boardApi={save:(top,tip)=>db.collection("board").doc(id).set({top,tip,at:Date.now()}),remove:()=>db.collection("board").doc(id).delete(),refresh:()=>{}};
+      const timer=setTimeout(()=>{if(boardState==="loading"){boardState="error";if(tab==="together")render()}},10000);
+      db.collection("board").onSnapshot(snap=>{clearTimeout(timer);board=snap.docs.map(d=>({id:d.id,...d.data()}));boardState="ready";
+        if(tab==="together"&&document.activeElement?.id!=="f-tip")render()},()=>{clearTimeout(timer);boardState="error";if(tab==="together")render()});
+    }).catch(()=>{})
+  ]).then(startFallbacks);
+}else{startFallbacks()}
+})();
+</script>
+
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
+</body>
+</html>
